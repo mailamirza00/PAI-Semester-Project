@@ -1,0 +1,19 @@
+
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# Dataset files 
+data/*.csv
+
+# VS Code local settings
+.vscode/
+
+# Windows temporary files
+Thumbs.db
