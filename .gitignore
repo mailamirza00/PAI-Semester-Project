@@ -1,16 +1,17 @@
 
-# Python virtual environment
+# Virtual environment
 .venv/
 
-# Python cache files
+# Python cache
 __pycache__/
 *.py[cod]
 
 # Jupyter temporary files
 .ipynb_checkpoints/
 
-# Dataset files 
+# Downloaded datasets
 data/*.csv
+data/**/*.csv
 
 # VS Code local settings
 .vscode/

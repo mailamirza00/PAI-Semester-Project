@@ -1,39 +1,76 @@
-# Multi-Model Classification & Comparative Analysis
-## Web Phishing Detection
+# Multi-Model Classification & Comparative Analysis Across Three Datasets
 
-### 1. Project Overview
+## 1. Project Overview
 
-This project focuses on detecting phishing websites using machine learning classification algorithms.
+This project implements and compares multiple machine learning classification algorithms across three different datasets.
 
-The objective is to train and compare multiple classification models to determine how effectively they distinguish between phishing and legitimate websites.
+The objective is to apply classification techniques to three real-world problems:
 
-This project is developed as part of the Programming for AI (PAI) semester project.
+1. Network Intrusion Detection
+2. Web Phishing Detection
+3. Android Malware Detection
 
-### 2. Dataset
+The project uses Object-Oriented Programming (OOP) and Python machine learning libraries to perform data loading, preprocessing, exploratory data analysis, model training, evaluation, and comparative analysis.
 
-**Web Page Phishing Detection Dataset**
+## 2. Datasets and Classification Tasks
 
-Source: [Kaggle – Web Page Phishing Detection Dataset](https://www.kaggle.com/datasets/shashwatwork/web-page-phishing-detection-dataset)
+### Dataset 1: Network Intrusion Detection
 
-The dataset contains:
-- 11,430 website records.
-- 87 engineered features.
-- Two classes: phishing and legitimate.
+**Dataset:** CSE-CIC-IDS2018
 
-The dataset CSV file (`dataset_phishing.csv`) should be placed inside the `data/` folder.
+**Source:** [Kaggle – IDS Intrusion CSVs](https://www.kaggle.com/datasets/solarmainframe/ids-intrusion-csv)
 
-### 3. Machine Learning Models
+**Classification task:**
+Build a network traffic classification system that identifies benign and malicious traffic or classifies traffic into attack categories.
 
-The project implements and compares four classification algorithms:
+The selected daily CSV file(s) will be used for binary or multiclass classification, according to the chosen task.
+
+### Dataset 2: Web Phishing Detection
+
+**Dataset:** Web Page Phishing Detection Dataset
+
+**Source:** [Kaggle – Web Page Phishing Detection](https://www.kaggle.com/datasets/shashwatwork/web-page-phishing-detection-dataset)
+
+**Classification task:**
+Build a phishing detection filter that identifies deceptive websites before users enter sensitive information.
+
+**Target classes:**
+- Phishing
+- Legitimate
+
+The dataset contains 11,430 website records and 87 engineered features.
+
+### Dataset 3: Android Malware Detection
+
+**Dataset:** Android Malware Dataset for Machine Learning
+
+**Source:** [Kaggle – Android Malware Dataset](https://www.kaggle.com/datasets/shashwatwork/android-malware-dataset-for-machine-learning)
+
+**Classification task:**
+Build an application pre-screening classifier that identifies suspicious Android applications based on static code and manifest attributes.
+
+**Target classes:**
+- Malware
+- Benign
+
+The dataset contains 15,036 Android applications and 215 static features.
+
+## 3. Machine Learning Models
+
+Four classification algorithms will be implemented and evaluated on each dataset:
 
 1. Logistic Regression
 2. K-Nearest Neighbors (KNN)
 3. Decision Tree Classifier
 4. Random Forest Classifier
 
-The comparison includes different K values for KNN and scaled versus unscaled Logistic Regression.
+Additional experiments include:
+- Logistic Regression with and without feature scaling.
+- KNN with at least two different values of k.
+- Decision Tree depth and overfitting analysis.
+- Random Forest comparison against a single Decision Tree.
 
-### 4. Technologies Used
+## 4. Technologies Used
 
 - Python
 - NumPy
@@ -43,12 +80,28 @@ The comparison includes different K values for KNN and scaled versus unscaled Lo
 - Scikit-learn
 - Jupyter Notebook
 
-### 5. Project Structure
+## 5. Evaluation Metrics
+
+Each model will be evaluated using:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- Confusion Matrix
+
+The project will include individual dataset comparisons and an overall comparative analysis.
+
+## 6. Project Structure
 
 ```text
 PAI-Semester-Project/
 │
 ├── data/
+│   ├── network_intrusion/
+│   ├── phishing/
+│   └── android_malware/
+│
 ├── src/
 │   ├── __init__.py
 │   ├── data_manager.py
@@ -59,7 +112,8 @@ PAI-Semester-Project/
 │   └── demo_notebook.ipynb
 │
 ├── outputs/
-│   └── figures/
+│   ├── figures/
+│   └── results/
 │
 ├── report/
 │   └── Project_Report.md
@@ -70,9 +124,7 @@ PAI-Semester-Project/
 └── .gitignore
 ```
 
-### 6. Installation
-
-Clone the repository and open its folder in VS Code.
+## 7. Installation
 
 Create and activate a virtual environment:
 
@@ -87,9 +139,11 @@ Install the required libraries:
 python -m pip install -r requirements.txt
 ```
 
-Download `dataset_phishing.csv` from the Kaggle dataset link above and place it inside the `data/` directory.
+Download the three datasets from their respective Kaggle sources and place the CSV files in their corresponding folders under `data/`.
 
-### 7. Running the Project
+The exact file names and required target columns will be verified before running the project.
+
+## 8. Running the Project
 
 Run the main execution script:
 
@@ -103,25 +157,22 @@ The demonstration notebook is available in:
 notebooks/demo_notebook.ipynb
 ```
 
-### 8. Evaluation and Comparison
+## 9. Project Deliverables
 
-The classifiers will be evaluated using:
+- Modular Python source files.
+- Dataset inspection and preprocessing.
+- Exploratory data analysis visualizations.
+- Four classification models applied to all three datasets.
+- Model evaluation and comparison tables.
+- Confusion matrices and diagnostic plots.
+- Demonstration Jupyter Notebook.
+- Comparative project report.
 
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- Confusion Matrix
+## 10. Project Team
 
-The final analysis will compare model performance, discuss overfitting and underfitting, and identify the most suitable classifier for the phishing detection task.
+- Team Member 1: Maila Mirza
+- Team Member 2: Uswa Abdullah
 
-### 9. Project Team
+**Course:** Programming for AI (PAI)
 
-- Team Member 1: [Your Name]
-- Team Member 2: [Friend's Name]
-
-### 10. Academic Context
-
-Programming for AI (PAI) – Semester Project
-
-**Project Title:** Multi-Model Classification & Comparative Analysis
+**Project:** Semester Project
