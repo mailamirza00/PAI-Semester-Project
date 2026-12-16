@@ -3,10 +3,6 @@ import pandas as pd
 import numpy as np
 
 from sklearn.model_selection import train_test_split
-from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
 
 
 class DataSetManager:
@@ -46,10 +42,7 @@ class DataSetManager:
         print("Original shape:", df.shape)
 
         # Remove rows without a target label
-        df = df.dropna(subset=[target_column]).copy()
-
-        # Replace infinite values with missing values
-        df = df.replace([np.inf, -np.inf], np.nan)
+        df = df.dropna(subset=[target_column])
 
         # Prepare network intrusion labels
         if dataset_name == "network":
@@ -60,7 +53,7 @@ class DataSetManager:
                 "Benign": "Benign"
             })
 
-            # Remove timestamp because it is not a numeric feature
+            # Remove timestamp because it is not a model feature
             df = df.drop(columns=["Timestamp"], errors="ignore")
 
         # Prepare phishing features
@@ -72,16 +65,13 @@ class DataSetManager:
         # Prepare Android features
         elif dataset_name == "android":
 
-            # Convert unknown values into missing values
-            df = df.replace("?", np.nan)
-
-            # Convert the feature column to numeric
             feature_column = "TelephonyManager.getSimCountryIso"
 
-            df[feature_column] = pd.to_numeric(
-                df[feature_column],
-                errors="coerce"
-            )
+            # Replace unknown values with missing values
+            if feature_column in df.columns:
+                df[feature_column] = df[feature_column].replace(
+                    "?", np.nan
+                )
 
             # Convert target labels into readable names
             df[target_column] = df[target_column].replace({
@@ -89,14 +79,33 @@ class DataSetManager:
                 "S": "Malware"
             })
 
-        print("Shape after basic cleaning:", df.shape)
+        # Separate target from input features
+        y = df[target_column].copy()
+        df = df.drop(columns=[target_column])
+
+        # Convert all input features to float32
+        # This reduces memory usage
+        for column in df.columns:
+
+            df[column] = pd.to_numeric(
+                df[column],
+                errors="coerce"
+            ).astype(np.float32)
+
+            # Replace infinite values with missing values
+            df[column] = df[column].replace(
+                [np.inf, -np.inf],
+                np.nan
+            )
+
+        X = df
+
+        print("Shape after basic cleaning:", X.shape)
+
         print("\nClass distribution:")
-        print(df[target_column].value_counts())
+        print(y.value_counts())
 
-        print("\nTotal missing values:", df.isnull().sum().sum())
-
-        X = df.drop(columns=[target_column])
-        y = df[target_column]
+        print("\nTotal missing feature values:", X.isnull().sum().sum())
 
         return X, y
 
@@ -117,40 +126,80 @@ class DataSetManager:
 
     def preprocess_data(self, X_train, X_test):
 
-        numeric_columns = X_train.select_dtypes(
-            include=["number"]
-        ).columns.tolist()
+        # Convert DataFrames into smaller numerical arrays
+        X_train_processed = X_train.to_numpy(
+            dtype=np.float32,
+            copy=True
+        )
 
-        categorical_columns = X_train.select_dtypes(
-            exclude=["number"]
-        ).columns.tolist()
+        X_test_processed = X_test.to_numpy(
+            dtype=np.float32,
+            copy=True
+        )
 
-        # Prepare numerical features
-        numeric_pipeline = Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler())
-        ])
+        numeric_columns = X_train.columns.tolist()
 
-        # Prepare categorical features
-        categorical_pipeline = Pipeline([
-            ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("encoder", OneHotEncoder(handle_unknown="ignore"))
-        ])
+        medians = []
+        means = []
+        standard_deviations = []
 
-        # Combine both preprocessing pipelines
-        preprocessor = ColumnTransformer([
-            ("numeric", numeric_pipeline, numeric_columns),
-            ("categorical", categorical_pipeline, categorical_columns)
-        ])
+        # Handle missing values one column at a time
+        for index in range(len(numeric_columns)):
 
-        # Learn preprocessing rules from training data only
-        X_train_processed = preprocessor.fit_transform(X_train)
+            median_value = np.nanmedian(
+                X_train_processed[:, index]
+            )
 
-        # Apply the same rules to testing data
-        X_test_processed = preprocessor.transform(X_test)
+            # Handle columns containing only missing values
+            if np.isnan(median_value):
+                median_value = 0.0
+
+            medians.append(median_value)
+
+            # Fill missing values using training median
+            np.nan_to_num(
+                X_train_processed[:, index],
+                copy=False,
+                nan=median_value
+            )
+
+            np.nan_to_num(
+                X_test_processed[:, index],
+                copy=False,
+                nan=median_value
+            )
+
+        # Calculate scaling values from training data only
+        means = X_train_processed.mean(
+            axis=0,
+            dtype=np.float64
+        ).astype(np.float32)
+
+        standard_deviations = X_train_processed.std(
+            axis=0,
+            dtype=np.float64
+        ).astype(np.float32)
+
+        # Avoid division by zero for constant features
+        standard_deviations[standard_deviations == 0] = 1.0
+
+        # Standardize training and testing features
+        X_train_processed -= means
+        X_train_processed /= standard_deviations
+
+        X_test_processed -= means
+        X_test_processed /= standard_deviations
 
         print("\nPreprocessing completed.")
         print("Training feature shape:", X_train_processed.shape)
         print("Testing feature shape:", X_test_processed.shape)
+
+        # Store preprocessing information
+        preprocessor = {
+            "columns": numeric_columns,
+            "medians": medians,
+            "means": means,
+            "standard_deviations": standard_deviations
+        }
 
         return X_train_processed, X_test_processed, preprocessor
