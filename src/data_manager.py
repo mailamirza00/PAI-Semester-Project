@@ -56,6 +56,17 @@ class DataSetManager:
             # Remove timestamp because it is not a model feature
             df = df.drop(columns=["Timestamp"], errors="ignore")
 
+            # Select 1% of records from each class
+            df = df.groupby(
+                target_column,
+                group_keys=False
+            ).sample(
+                frac=0.01,
+                random_state=42
+            ).reset_index(drop=True)
+
+            print("Shape after sampling:", df.shape)
+
         # Prepare phishing features
         elif dataset_name == "phishing":
 
@@ -140,8 +151,6 @@ class DataSetManager:
         numeric_columns = X_train.columns.tolist()
 
         medians = []
-        means = []
-        standard_deviations = []
 
         # Handle missing values one column at a time
         for index in range(len(numeric_columns)):
