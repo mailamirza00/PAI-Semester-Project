@@ -246,6 +246,8 @@ class Visualizer:
 
         self.plot_feature_distributions(X, dataset_name)
 
+        self.plot_features_by_class(X, y, dataset_name)
+        
         self.plot_correlation_heatmap(X, dataset_name)
 
         print("EDA visualizations completed.")
