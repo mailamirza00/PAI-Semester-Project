@@ -58,6 +58,11 @@ def main():
             })
         print("\nDecision Tree depth analysis:")
         print(benchmark.depth_analysis(X_train_scaled, y_train))
+        importance = benchmark.feature_importance(X.columns)
+        visualizer.plot_feature_importance(importance, dataset_name)
+        print("\nTop features (Random Forest):")
+        print(importance)
+
         print("\nCompleted:", dataset_name)
 
     # Save results from all datasets

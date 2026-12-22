@@ -50,12 +50,28 @@ class DataSetManager:
         X, y = X[keep], y[keep]
         print("Rows after removing duplicates:", len(X))
 
+        self.report_outliers(X)
+
         if name == "network" and len(X) > self.network_sample:
             X, _, y, _ = train_test_split(X, y, train_size=self.network_sample, stratify=y, random_state=42)
 
         print("Final shape:", X.shape)
         print(y.value_counts())
         return X, y
+
+    def report_outliers(self, X):
+        """Print how many values fall outside 1.5 * IQR (non-binary columns).
+
+        Outliers are reported but kept: extreme flows or URLs may be attacks.
+        """
+        numeric = X.loc[:, X.nunique() > 2]
+        if numeric.shape[1] == 0:
+            print("Outliers: not applicable (all features are binary)")
+            return
+        q1, q3 = numeric.quantile(0.25), numeric.quantile(0.75)
+        spread = q3 - q1
+        outside = (numeric < q1 - 1.5 * spread) | (numeric > q3 + 1.5 * spread)
+        print(f"Outliers (IQR rule): {outside.to_numpy().mean():.1%} of values")
 
     def split_data(self, X, y, test_size=0.2, random_state=42):
         """Stratified train/test split with a fixed seed."""

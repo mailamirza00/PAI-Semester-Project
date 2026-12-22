@@ -5,12 +5,14 @@ import matplotlib.pyplot as plt
 
 
 class Visualizer:
+    """Creates and saves exploratory and model plots."""
 
     def __init__(self, output_folder="outputs/figures"):       
         os.makedirs(output_folder, exist_ok=True)
         self.output_folder = output_folder
 
     def plot_class_distribution(self, y, dataset_name):
+        """Bar chart of class counts."""
 
         class_counts = y.value_counts()
 
@@ -29,6 +31,7 @@ class Visualizer:
         print("Saved:", file_path)
 
     def plot_feature_distributions(self, X, dataset_name):
+        """Histograms of the highest-variance features."""
 
         sample = X.sample(n=min(10000, len(X)),random_state=42)
 
@@ -60,6 +63,7 @@ class Visualizer:
         print("Saved:", file_path)
 
     def plot_correlation_heatmap(self, X, dataset_name):
+        """Correlation heatmap of the highest-variance features."""
 
         sample = X.sample(n=min(10000, len(X)),random_state=42)
         numeric_data = sample.select_dtypes(include=["number"])
@@ -85,6 +89,7 @@ class Visualizer:
         print("Saved:", file_path)
 
     def plot_model_comparison(self, results, dataset_name):
+        """Bar chart of test metrics for all models."""
 
         model_names = []
         accuracy = []
@@ -120,6 +125,7 @@ class Visualizer:
         print("Saved:", file_path)
 
     def plot_confusion_matrices(self, results, dataset_name, class_names):
+        """Confusion matrix of every model."""
         model_names = list(results.keys())
         plt.figure(figsize=(15, 10))
         for index, model_name in enumerate(model_names):
@@ -145,6 +151,7 @@ class Visualizer:
         print("Saved:", file_path)
 
     def create_visualizations(self, X, y, dataset_name):
+        """Run all exploratory plots."""
 
         print("\nCreating visualizations for", dataset_name)
 
@@ -159,6 +166,7 @@ class Visualizer:
         print("EDA visualizations completed.")
 
     def create_model_visualizations(self, results, dataset_name, class_names):
+        """Run all model plots."""
 
         print("\nCreating model visualizations for", dataset_name)
 
@@ -169,6 +177,7 @@ class Visualizer:
         print("Model visualizations completed.")
 
     def plot_features_by_class(self, X, y, dataset_name):
+        """Plots of the six features most correlated with the class."""
         
         codes = pd.Series(pd.factorize(y)[0], index=X.index)
         top = X.loc[:, X.nunique() > 1].corrwith(codes).abs().nlargest(6).index
@@ -184,3 +193,12 @@ class Visualizer:
         fig.tight_layout()
         fig.savefig(f"{self.output_folder}/{dataset_name}_features_by_class.png")
         plt.close(fig)
+
+    def plot_feature_importance(self, scores, dataset_name):
+        """Horizontal bar chart of Random Forest feature importance."""
+        plt.figure(figsize=(10, 6))
+        sns.barplot(x=scores.values, y=scores.index)
+        plt.title(dataset_name + " Random Forest Feature Importance")
+        plt.tight_layout()
+        plt.savefig(f"{self.output_folder}/{dataset_name}_feature_importance.png")
+        plt.close()

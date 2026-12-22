@@ -23,7 +23,7 @@ The project uses Object-Oriented Programming (OOP) and Python machine learning l
 **Classification task:**
 Build a network traffic classification system that identifies benign and malicious traffic or classifies traffic into attack categories.
 
-The selected daily CSV file(s) will be used for binary or multiclass classification, according to the chosen task.
+The 14-02-2018 file is used for binary classification (Benign vs Malicious).
 
 ### Dataset 2: Web Phishing Detection
 
@@ -57,7 +57,7 @@ The dataset contains 15,036 Android applications and 215 static features.
 
 ## 3. Machine Learning Models
 
-Four classification algorithms will be implemented and evaluated on each dataset:
+Four classification algorithms are implemented and evaluated on each dataset:
 
 1. Logistic Regression
 2. K-Nearest Neighbors (KNN)
@@ -82,7 +82,7 @@ Additional experiments include:
 
 ## 5. Evaluation Metrics
 
-Each model will be evaluated using:
+Each model is evaluated using:
 
 - Accuracy
 - Precision
@@ -90,7 +90,7 @@ Each model will be evaluated using:
 - F1-score
 - Confusion Matrix
 
-The project will include individual dataset comparisons and an overall comparative analysis.
+The project includes individual dataset comparisons and an overall comparative analysis.
 
 ## 6. Project Structure
 
@@ -98,9 +98,9 @@ The project will include individual dataset comparisons and an overall comparati
 PAI-Semester-Project/
 │
 ├── data/
-│   ├── network_intrusion/
-│   ├── phishing/
-│   └── android_malware/
+│   ├── network_intrusion.csv
+│   ├── phishing.csv
+│   └── android_malware.csv
 │
 ├── src/
 │   ├── __init__.py
@@ -108,12 +108,12 @@ PAI-Semester-Project/
 │   ├── visualizer.py
 │   └── model_benchmark.py
 │
-├── notebooks/
+├── notebook/
 │   └── demo_notebook.ipynb
 │
 ├── outputs/
 │   ├── figures/
-│   └── results/
+│   └── model_results.csv
 │
 ├── report/
 │   └── Project_Report.md
@@ -139,9 +139,9 @@ Install the required libraries:
 python -m pip install -r requirements.txt
 ```
 
-Download the three datasets from their respective Kaggle sources and place the CSV files in their corresponding folders under `data/`.
+Download the three datasets from their respective Kaggle sources and place the files directly in `data/` as `network_intrusion.csv`, `phishing.csv` and `android_malware.csv`.
 
-The exact file names and required target columns will be verified before running the project.
+Target columns: `Label`, `status` and `class`.
 
 ## 8. Running the Project
 
@@ -154,7 +154,7 @@ python main.py
 The demonstration notebook is available in:
 
 ```text
-notebooks/demo_notebook.ipynb
+notebook/demo_notebook.ipynb
 ```
 
 ## 9. Project Deliverables

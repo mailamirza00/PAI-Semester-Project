@@ -9,12 +9,14 @@ from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_s
 
 
 class ModelBenchmark:
+    """Trains, evaluates and compares the classifiers."""
 
     def __init__(self):
         self.models = {}
         self.results = {}
 
     def create_models(self):
+        """Define the KNN, tree and forest models."""
 
         self.models = {
             "KNN (k=3)": KNeighborsClassifier(n_neighbors=3),
@@ -24,6 +26,7 @@ class ModelBenchmark:
         }
 
     def evaluate_model(self, model, X, y):
+        """Return the metrics and confusion matrix of a fitted model."""
 
         predictions = model.predict(X)
 
@@ -45,6 +48,7 @@ class ModelBenchmark:
 
 
     def display_results(self, model_name, train_result, test_result):
+        """Print one model's scores."""
 
         print("\n", model_name)
 
@@ -64,6 +68,7 @@ class ModelBenchmark:
 
 
     def train_and_evaluate(self,X_train,X_test,X_train_scaled,X_test_scaled,y_train,y_test,dataset_name):
+        """Train every classifier on the same split and store its results."""
 
         print("\nTraining models for", dataset_name)
         self.results[dataset_name] = {}
@@ -107,6 +112,7 @@ class ModelBenchmark:
         return self.results[dataset_name]
     
     def depth_analysis(self, X_train, y_train, depths=(2, 4, 6, 10, 15, None)):
+        """Compare tree depths using a validation split of the training data."""
 
         X_fit, X_val, y_fit, y_val = train_test_split(X_train, y_train, test_size=0.25, stratify=y_train, random_state=42)
         rows = []
@@ -115,3 +121,9 @@ class ModelBenchmark:
             tree.fit(X_fit, y_fit)
             rows.append((str(depth), tree.score(X_fit, y_fit), tree.score(X_val, y_val)))
         return pd.DataFrame(rows, columns=["max_depth", "Train", "Validation"])
+
+    def feature_importance(self, feature_names, top=10):
+        """Most important features of the trained Random Forest."""
+        forest = self.models["Random Forest"]
+        scores = pd.Series(forest.feature_importances_, index=feature_names)
+        return scores.nlargest(top)
