@@ -79,9 +79,12 @@ def main():
                 "Testing Accuracy": test_result["Accuracy"],
                 "Precision": test_result["Precision"],
                 "Recall": test_result["Recall"],
-                "F1 Score": test_result["F1 Score"]
+                "F1 Score": test_result["F1 Score"],
+                "Macro Recall": test_result["Macro Recall"],
+                "Macro F1": test_result["Macro F1"]
             })
-
+        print("\nDecision Tree depth analysis:")
+        print(benchmark.depth_analysis(X_train_scaled, y_train))
         print("\nCompleted:", dataset_name)
 
     # Save results from all datasets
