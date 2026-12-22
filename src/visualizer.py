@@ -1,11 +1,13 @@
-
+import os
+import seaborn as sns
 import pandas as pd
 import matplotlib.pyplot as plt
 
 
 class Visualizer:
 
-    def __init__(self, output_folder="outputs/figures"):
+    def __init__(self, output_folder="outputs/figures"):       
+        os.makedirs(output_folder, exist_ok=True)
         self.output_folder = output_folder
 
     def plot_class_distribution(self, y, dataset_name):
@@ -261,3 +263,19 @@ class Visualizer:
         )
 
         print("Model visualizations completed.")
+    def plot_features_by_class(self, X, y, dataset_name):
+        """Plots of the six features most correlated with the class."""
+        codes = pd.Series(pd.factorize(y)[0], index=X.index)
+        top = X.loc[:, X.nunique() > 1].corrwith(codes).abs().nlargest(6).index
+
+        fig, axes = plt.subplots(2, 3, figsize=(12, 8))
+        for axis, column in zip(axes.flat, top):
+            if X[column].nunique() <= 2:
+                sns.barplot(x=y, y=X[column], ax=axis, errorbar=None)
+            else:
+                sns.boxplot(x=y, y=X[column], ax=axis, showfliers=False)
+
+        fig.suptitle(dataset_name + " Features by Class")
+        fig.tight_layout()
+        fig.savefig(f"{self.output_folder}/{dataset_name}_features_by_class.png")
+        plt.close(fig)
