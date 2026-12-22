@@ -7,7 +7,7 @@ from sklearn.preprocessing import StandardScaler
 
 
 class DataSetManager:
-    """Loads, inspects, cleans, splits and preprocesses the three datasets."""
+    """Loads, inspects, cleans, splits and preprocesses the three datasets"""
 
     INFO = {
         "network": ("network_intrusion.csv", "Label"),
@@ -51,8 +51,7 @@ class DataSetManager:
         print("Rows after removing duplicates:", len(X))
 
         if name == "network" and len(X) > self.network_sample:
-            X, _, y, _ = train_test_split(
-                X, y, train_size=self.network_sample, stratify=y, random_state=42)
+            X, _, y, _ = train_test_split(X, y, train_size=self.network_sample, stratify=y, random_state=42)
 
         print("Final shape:", X.shape)
         print(y.value_counts())
@@ -60,15 +59,13 @@ class DataSetManager:
 
     def split_data(self, X, y, test_size=0.2, random_state=42):
         """Stratified train/test split with a fixed seed."""
-        return train_test_split(X, y, test_size=test_size,
-                                random_state=random_state, stratify=y)
+        return train_test_split(X, y, test_size=test_size,random_state=random_state, stratify=y)
 
     def preprocess_data(self, X_train, X_test):
-        """Median imputation and standard scaling, fitted on training data only."""
+        """Median imputation and standard scaling, fitted on training data only"""
         preprocessor = Pipeline([
             ("imputer", SimpleImputer(strategy="median", keep_empty_features=True)),
             ("scaler", StandardScaler()),
         ])
-        return (preprocessor.fit_transform(X_train),
-                preprocessor.transform(X_test), preprocessor)
+        return (preprocessor.fit_transform(X_train), preprocessor.transform(X_test), preprocessor)
     

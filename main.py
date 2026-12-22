@@ -12,12 +12,7 @@ def main():
     visualizer = Visualizer()
     benchmark = ModelBenchmark()
 
-    dataset_names = [
-        "network",
-        "phishing",
-        "android"
-    ]
-
+    dataset_names = ["network","phishing","android"]
     all_results = []
 
     for dataset_name in dataset_names:
@@ -30,41 +25,19 @@ def main():
         X, y = manager.load_dataset(dataset_name)
 
         # Create EDA visualizations
-        visualizer.create_visualizations(
-            X,
-            y,
-            dataset_name
-        )
+        visualizer.create_visualizations(X, y, dataset_name)
 
         # Split dataset
-        X_train, X_test, y_train, y_test = manager.split_data(
-            X,
-            y
-        )
+        X_train, X_test, y_train, y_test = manager.split_data( X, y)
 
         # Preprocess dataset
-        X_train_scaled, X_test_scaled, preprocessor = manager.preprocess_data(
-            X_train,
-            X_test
-        )
+        X_train_scaled, X_test_scaled, preprocessor = manager.preprocess_data(X_train, X_test)
 
         # Train and evaluate models
-        results = benchmark.train_and_evaluate(
-            X_train,
-            X_test,
-            X_train_scaled,
-            X_test_scaled,
-            y_train,
-            y_test,
-            dataset_name
-        )
+        results = benchmark.train_and_evaluate(X_train, X_test, X_train_scaled, X_test_scaled, y_train, y_test, dataset_name)
 
         # Create model visualizations
-        visualizer.create_model_visualizations(
-            results,
-            dataset_name,
-            sorted(y.unique())
-        )
+        visualizer.create_model_visualizations(results, dataset_name, sorted(y.unique()))
 
         # Collect results for the final CSV
         for model_name, model_results in results.items():
@@ -90,20 +63,14 @@ def main():
     # Save results from all datasets
     results_df = pd.DataFrame(all_results)
 
-    results_df.to_csv(
-        "outputs/model_results.csv",
-        index=False
-    )
+    results_df.to_csv("outputs/model_results.csv", index=False)
 
     print("\n====================================")
     print("ALL DATASETS PROCESSED SUCCESSFULLY")
     print("====================================")
-
     print("\nFinal Model Results:")
     print(results_df)
-
     print("\nResults saved to outputs/model_results.csv")
-
 
 if __name__ == "__main__":
     main()
