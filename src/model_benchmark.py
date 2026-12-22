@@ -1,4 +1,5 @@
-
+import pandas as pd
+from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
@@ -67,7 +68,8 @@ class ModelBenchmark:
                 average="weighted",
                 zero_division=0
             ),
-
+            "Macro Recall": recall_score(y, predictions, average="macro", zero_division=0),
+            "Macro F1": f1_score(y, predictions, average="macro", zero_division=0),
             "Confusion Matrix": confusion_matrix(y, predictions)
         }
 
@@ -213,3 +215,13 @@ class ModelBenchmark:
             )
 
         return self.results[dataset_name]
+    def depth_analysis(self, X_train, y_train, depths=(2, 4, 6, 10, 15, None)):
+        """Train vs validation accuracy per tree depth (test set untouched)."""
+        X_fit, X_val, y_fit, y_val = train_test_split(
+            X_train, y_train, test_size=0.25, stratify=y_train, random_state=42)
+        rows = []
+        for depth in depths:
+            tree = DecisionTreeClassifier(max_depth=depth, random_state=42)
+            tree.fit(X_fit, y_fit)
+            rows.append((str(depth), tree.score(X_fit, y_fit), tree.score(X_val, y_val)))
+        return pd.DataFrame(rows, columns=["max_depth", "Train", "Validation"])
