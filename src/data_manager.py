@@ -1,214 +1,73 @@
-
-import pandas as pd
 import numpy as np
-
+import pandas as pd
+from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 
 class DataSetManager:
+    """Loads, inspects, cleans, splits and preprocesses the three datasets."""
 
-    def __init__(self, data_folder="data"):
+    INFO = {
+        "network": ("network_intrusion.csv", "Label"),
+        "phishing": ("phishing.csv", "status"),
+        "android": ("android_malware.csv", "class"),
+    }
+
+    def __init__(self, data_folder="data", network_sample=20000):
         self.data_folder = data_folder
+        self.network_sample = network_sample
 
-        self.dataset_info = {
-            "network": {
-                "file": "network_intrusion.csv",
-                "target": "Label"
-            },
-            "phishing": {
-                "file": "phishing.csv",
-                "target": "status"
-            },
-            "android": {
-                "file": "android_malware.csv",
-                "target": "class"
-            }
-        }
+    def load_dataset(self, name):
+        """Return cleaned features X and labels y."""
+        if name not in self.INFO:
+            raise ValueError("Unknown dataset name: " + name)
+        file_name, target = self.INFO[name]
+        df = pd.read_csv(f"{self.data_folder}/{file_name}", low_memory=False)
+        print(f"\n{name}: original shape {df.shape}")
+        print("Missing values:", df.isna().sum().sum(), "| Duplicate rows:", df.duplicated().sum())
+        df = df.dropna(subset=[target])
 
-    def load_dataset(self, dataset_name):
+        if name == "network":
+            # Corrupted rows: wrong capture date or negative duration
+            df = df[df["Timestamp"].str[:10].str.endswith("2018", na=False)]
+            df = df[df["Flow Duration"] >= 0]
+            # Dst Port gives the answer away (FTP=21, SSH=22): target leakage
+            df = df.drop(columns=["Timestamp", "Dst Port"])
+            df[target] = np.where(df[target] == "Benign", "Benign", "Malicious")
+        elif name == "phishing":
+            df = df.drop(columns=["url"])
+        else:
+            df[target] = df[target].map({"B": "Benign", "S": "Malware"})
 
-        if dataset_name not in self.dataset_info:
-            raise ValueError("Unknown dataset name: " + dataset_name)
+        y = df[target]
+        X = df.drop(columns=target).apply(pd.to_numeric, errors="coerce")
+        X = X.astype(np.float32).replace([np.inf, -np.inf], np.nan)
 
-        file_name = self.dataset_info[dataset_name]["file"]
-        target_column = self.dataset_info[dataset_name]["target"]
+        # Identical rows must not end up in both train and test
+        keep = ~X.assign(_y=y).duplicated()
+        X, y = X[keep], y[keep]
+        print("Rows after removing duplicates:", len(X))
 
-        file_path = self.data_folder + "/" + file_name
+        if name == "network" and len(X) > self.network_sample:
+            X, _, y, _ = train_test_split(
+                X, y, train_size=self.network_sample, stratify=y, random_state=42)
 
-        print("\nLoading", dataset_name, "dataset...")
-
-        df = pd.read_csv(file_path, low_memory=False)
-
-        print("Original shape:", df.shape)
-
-        # Remove rows without a target label
-        df = df.dropna(subset=[target_column])
-
-        # Prepare network intrusion labels
-        if dataset_name == "network":
-
-            df[target_column] = df[target_column].replace({
-                "FTP-BruteForce": "Malicious",
-                "SSH-Bruteforce": "Malicious",
-                "Benign": "Benign"
-            })
-
-            # Remove timestamp because it is not a model feature
-            df = df.drop(columns=["Timestamp"], errors="ignore")
-
-            # Select 1% of records from each class
-            df = df.groupby(
-                target_column,
-                group_keys=False
-            ).sample(
-                frac=0.01,
-                random_state=42
-            ).reset_index(drop=True)
-
-            print("Shape after sampling:", df.shape)
-
-        # Prepare phishing features
-        elif dataset_name == "phishing":
-
-            # Raw URLs are not used as model features
-            df = df.drop(columns=["url"], errors="ignore")
-
-        # Prepare Android features
-        elif dataset_name == "android":
-
-            feature_column = "TelephonyManager.getSimCountryIso"
-
-            # Replace unknown values with missing values
-            if feature_column in df.columns:
-                df[feature_column] = df[feature_column].replace(
-                    "?", np.nan
-                )
-
-            # Convert target labels into readable names
-            df[target_column] = df[target_column].replace({
-                "B": "Benign",
-                "S": "Malware"
-            })
-
-        # Separate target from input features
-        y = df[target_column].copy()
-        df = df.drop(columns=[target_column])
-
-        # Convert all input features to float32
-        # This reduces memory usage
-        for column in df.columns:
-
-            df[column] = pd.to_numeric(
-                df[column],
-                errors="coerce"
-            ).astype(np.float32)
-
-            # Replace infinite values with missing values
-            df[column] = df[column].replace(
-                [np.inf, -np.inf],
-                np.nan
-            )
-
-        X = df
-
-        print("Shape after basic cleaning:", X.shape)
-
-        print("\nClass distribution:")
+        print("Final shape:", X.shape)
         print(y.value_counts())
-
-        print("\nTotal missing feature values:", X.isnull().sum().sum())
-
         return X, y
 
     def split_data(self, X, y, test_size=0.2, random_state=42):
-
-        X_train, X_test, y_train, y_test = train_test_split(
-            X,
-            y,
-            test_size=test_size,
-            random_state=random_state,
-            stratify=y
-        )
-
-        print("\nTraining records:", len(X_train))
-        print("Testing records:", len(X_test))
-
-        return X_train, X_test, y_train, y_test
+        """Stratified train/test split with a fixed seed."""
+        return train_test_split(X, y, test_size=test_size,
+                                random_state=random_state, stratify=y)
 
     def preprocess_data(self, X_train, X_test):
-
-        # Convert DataFrames into smaller numerical arrays
-        X_train_processed = X_train.to_numpy(
-            dtype=np.float32,
-            copy=True
-        )
-
-        X_test_processed = X_test.to_numpy(
-            dtype=np.float32,
-            copy=True
-        )
-
-        numeric_columns = X_train.columns.tolist()
-
-        medians = []
-
-        # Handle missing values one column at a time
-        for index in range(len(numeric_columns)):
-
-            median_value = np.nanmedian(
-                X_train_processed[:, index]
-            )
-
-            # Handle columns containing only missing values
-            if np.isnan(median_value):
-                median_value = 0.0
-
-            medians.append(median_value)
-
-            # Fill missing values using training median
-            np.nan_to_num(
-                X_train_processed[:, index],
-                copy=False,
-                nan=median_value
-            )
-
-            np.nan_to_num(
-                X_test_processed[:, index],
-                copy=False,
-                nan=median_value
-            )
-
-        # Calculate scaling values from training data only
-        means = X_train_processed.mean(
-            axis=0,
-            dtype=np.float64
-        ).astype(np.float32)
-
-        standard_deviations = X_train_processed.std(
-            axis=0,
-            dtype=np.float64
-        ).astype(np.float32)
-
-        # Avoid division by zero for constant features
-        standard_deviations[standard_deviations == 0] = 1.0
-
-        # Standardize training and testing features
-        X_train_processed -= means
-        X_train_processed /= standard_deviations
-
-        X_test_processed -= means
-        X_test_processed /= standard_deviations
-
-        print("\nPreprocessing completed.")
-        print("Training feature shape:", X_train_processed.shape)
-        print("Testing feature shape:", X_test_processed.shape)
-
-        # Store preprocessing information
-        preprocessor = {
-            "columns": numeric_columns,
-            "medians": medians,
-            "means": means,
-            "standard_deviations": standard_deviations
-        }
-
-        return X_train_processed, X_test_processed, preprocessor
+        """Median imputation and standard scaling, fitted on training data only."""
+        preprocessor = Pipeline([
+            ("imputer", SimpleImputer(strategy="median", keep_empty_features=True)),
+            ("scaler", StandardScaler()),
+        ])
+        return (preprocessor.fit_transform(X_train),
+                preprocessor.transform(X_test), preprocessor)
